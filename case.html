@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF9F6">
+<title>填處理紀錄｜橘子蘋果程式學苑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="case">
+<div class="wrap">
+
+  <header class="brand">
+    <img class="brand-logo" src="assets/logo.svg" alt="橘子蘋果程式學苑" width="144" height="28">
+    <span class="brand-tag">處理紀錄</span>
+  </header>
+
+  <main>
+    <!-- 載入中 -->
+    <section id="v-loading" class="view" aria-busy="true">
+      <p class="sr-only">載入中…</p>
+      <div class="sk-hero" aria-hidden="true"><div class="sk sk-h1"></div><div class="sk sk-line sk-short"></div></div>
+      <div class="card sk-card" aria-hidden="true"><div class="sk sk-title"></div><div class="sk sk-box"></div></div>
+      <div class="card sk-card" aria-hidden="true"><div class="sk sk-title"></div><div class="sk sk-box"></div></div>
+    </section>
+
+    <!-- 找不到／系統忙碌：由 case.js 組畫面 -->
+    <section id="v-status" class="view hidden" aria-live="polite"></section>
+
+    <!-- 處理紀錄表 -->
+    <section id="v-form" class="view hidden">
+      <div class="case-head">
+        <h1 tabindex="-1" id="case-title">填處理紀錄</h1>
+        <p>處理日期系統會自動記。</p>
+      </div>
+
+      <div class="card case-sum">
+        <div class="case-who">
+          <div>
+            <p class="case-name" id="c-name"></p>
+            <p class="case-course" id="c-course"></p>
+          </div>
+          <div class="score-badge" id="c-score-box"><b id="c-score"></b><span>分</span></div>
+        </div>
+        <dl class="meta">
+          <dt>問卷</dt><dd id="c-kind"></dd>
+          <dt>處理期限</dt><dd id="c-deadline"></dd>
+          <dt>目前</dt><dd><span class="state-pill" id="c-state"></span></dd>
+        </dl>
+      </div>
+
+      <div class="card said">
+        <h2>家長寫的</h2>
+        <div class="said-item">
+          <p class="said-label">想跟我們說的</p>
+          <p class="said-text" id="c-q3"></p>
+        </div>
+        <div class="said-item">
+          <p class="said-label">看到的改變</p>
+          <div id="c-changes"></div>
+        </div>
+        <div class="said-item">
+          <p class="said-label">想跟其他家長說的話</p>
+          <p class="said-text" id="c-q2"></p>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <div class="f">
+          <label class="f-label" for="handler">處理人</label>
+          <input class="input" type="text" id="handler" maxlength="30" autocomplete="name">
+        </div>
+
+        <fieldset class="f fs" id="result-box">
+          <legend class="f-label">處理結果</legend>
+          <div class="pills grid2" id="results"></div>
+        </fieldset>
+
+        <fieldset class="f fs">
+          <legend class="f-label">原因<small>可複選，只用於每月分析改善，不用於考核</small></legend>
+          <div class="pills" id="reasons"></div>
+        </fieldset>
+
+        <div class="f">
+          <label class="f-label" for="note">備註</label>
+          <textarea class="field" id="note" maxlength="1000" rows="3" aria-describedby="note-hint"></textarea>
+          <p class="f-hint" id="note-hint">選「已解決」的，寫怎麼處理的。</p>
+        </div>
+
+        <div class="expand" id="unreach">
+          <div class="expand-inner">
+            <div class="unreach-grid">
+              <div><label class="f-label" for="call1">第 1 次撥打時間</label><input class="input" type="text" id="call1" inputmode="numeric" placeholder="例：2026-11-10 14:30"></div>
+              <div><label class="f-label" for="call2">第 2 次撥打時間</label><input class="input" type="text" id="call2" inputmode="numeric" placeholder="例：2026-11-10 16:00"></div>
+              <div><label class="f-label" for="msg">傳訊息時間</label><input class="input" type="text" id="msg" inputmode="numeric" placeholder="例：2026-11-10 16:05"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="f">
+          <label class="f-label" for="closed">結案日期</label>
+          <input class="input" type="date" id="closed" aria-describedby="closed-hint">
+          <p class="f-hint" id="closed-hint">「需後續追蹤」「已轉教學部」「聯絡不到」的，事情結束後再打開同一個連結補填。「已解決」不填會自動記今天。</p>
+        </div>
+
+        <div class="save-row">
+          <button type="button" class="btn btn-primary" id="save"><span class="spinner" aria-hidden="true"></span><span class="btn-label">儲存</span></button>
+          <p class="out" id="out" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-org">橘子蘋果程式學苑・內部使用</p>
+  </footer>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/case.js"></script>
+</body>
+</html>

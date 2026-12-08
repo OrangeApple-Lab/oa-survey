@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF9F6">
+<title>課後問卷｜橘子蘋果程式學苑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <header class="brand">
+    <img class="brand-logo" src="assets/logo.svg" alt="橘子蘋果程式學苑" width="144" height="28">
+    <span class="brand-tag">課後問卷</span>
+  </header>
+
+  <main>
+    <!-- 載入中 -->
+    <section id="v-loading" class="view" aria-busy="true">
+      <p class="sr-only">問卷載入中…</p>
+      <div class="sk-hero" aria-hidden="true">
+        <div class="sk sk-pill"></div>
+        <div class="sk sk-h1"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line sk-short"></div>
+      </div>
+      <div class="card sk-card" aria-hidden="true">
+        <div class="sk sk-title"></div>
+        <div class="sk-scores"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>
+      </div>
+      <div class="card sk-card" aria-hidden="true">
+        <div class="sk sk-title"></div>
+        <div class="sk sk-box"></div>
+      </div>
+    </section>
+
+    <!-- 狀態頁（已填過、已過期、連結無效、連結不完整、系統忙碌）：由 survey.js 組畫面 -->
+    <section id="v-status" class="view hidden" aria-live="polite"></section>
+
+    <!-- 問卷 -->
+    <section id="v-form" class="view hidden">
+      <div class="hero">
+        <p class="course-pill"><span class="dot" aria-hidden="true"></span><span class="js-course"></span></p>
+        <h1 class="hero-title"><span class="js-name"></span>家長您好，</h1>
+        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷只有 <span class="js-qcount">3</span> 題，大約 1 分鐘，您寫的每一則我們都會看。</p>
+      </div>
+
+      <!-- 第 1 題：滿意度（資料欄位 q1） -->
+      <div class="card q" id="q1-box" role="group" aria-labelledby="q1-title">
+        <div class="q-head">
+          <span class="q-num" aria-hidden="true">1</span>
+          <h2 class="q-title" id="q1-title">這期的課程，您滿意<span class="nw">嗎？<span class="q-req">必填</span></span></h2>
+        </div>
+        <div class="scores" id="scores">
+          <button type="button" class="score" data-v="1" aria-pressed="false" aria-label="1 分，很不滿意">1</button>
+          <button type="button" class="score" data-v="2" aria-pressed="false" aria-label="2 分">2</button>
+          <button type="button" class="score" data-v="3" aria-pressed="false" aria-label="3 分">3</button>
+          <button type="button" class="score" data-v="4" aria-pressed="false" aria-label="4 分">4</button>
+          <button type="button" class="score" data-v="5" aria-pressed="false" aria-label="5 分，很滿意">5</button>
+        </div>
+        <div class="ends" aria-hidden="true"><span>很不滿意</span><span>很滿意</span></div>
+        <p class="err" id="q1-err" role="alert"></p>
+      </div>
+
+      <!-- 第 2 題：想跟老師或我們說的（資料欄位 q3，不公開） -->
+      <div class="card q">
+        <div class="q-head">
+          <span class="q-num" aria-hidden="true">2</span>
+          <h2 class="q-title"><label for="q3">有什麼想跟老師或我們說的？</label></h2>
+        </div>
+        <p class="hint" id="q3-hint">想法、建議、擔心的地方都可以寫。這一題不會公開。老師不會看到您寫的原文，需要老師調整的地方，由教學部轉達。</p>
+        <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
+      </div>
+
+      <!-- 第 3 題：看到的改變（資料欄位 changes）＋補充（q2，會公開）＋同意放官網（q4） -->
+      <div class="card q hidden" id="q-change">
+        <fieldset class="fs">
+          <legend class="q-head">
+            <span class="q-num" aria-hidden="true">3</span>
+            <span class="q-title" id="qc-title">這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？</span></span>
+          </legend>
+          <p class="hint" id="qc-hint">可以複選，點一下就好。</p>
+          <div class="chips" id="chips"></div>
+        </fieldset>
+
+        <div class="expand" id="none-note-wrap">
+          <div class="expand-inner">
+            <p class="none-note">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-2.5 7-6 7-10.5A7 7 0 0 0 12 4.5 7 7 0 0 0 5 11.5C5 16 8 19.5 12 22z"/><path d="M12 22V11"/></svg>
+              <span>沒關係，有些改變要久一點才看得出來。</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="expand" id="story-wrap">
+          <div class="expand-inner">
+            <div class="sub">
+              <label class="sub-title" for="q2">可以說說是哪件事，讓您這樣覺得嗎？</label>
+              <p class="hint" id="q2-hint">一兩句就好，例如孩子回家說了什麼、做了什麼。不寫也可以。</p>
+              <textarea id="q2" class="field" maxlength="1000" rows="3" aria-describedby="q2-hint"></textarea>
+
+              <div class="expand" id="consent-wrap">
+                <div class="expand-inner">
+                  <fieldset class="fs consent" id="q4-box">
+                    <legend class="sub-title">您同意我們把這段話放在<span class="nw">官網嗎？<span class="q-req">必填</span></span></legend>
+                    <p class="hint">官網只會寫課程名稱、孩子年級和月份，例如「<span class="js-course"></span>・小三家長・2026 年 11 月」，不會寫您或孩子的名字。內容照您寫的原文，不改寫。</p>
+                    <div class="seg">
+                      <label class="opt"><input type="radio" name="q4" value="同意"><span class="opt-face"><span class="radio" aria-hidden="true"></span>同意</span></label>
+                      <label class="opt"><input type="radio" name="q4" value="不同意"><span class="opt-face"><span class="radio" aria-hidden="true"></span>不同意</span></label>
+                    </div>
+                    <p class="err" id="q4-err" role="alert"></p>
+                  </fieldset>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="button" class="btn btn-primary" id="submit"><span class="spinner" aria-hidden="true"></span><span class="btn-label">送出</span></button>
+        <p class="err err-center" id="submit-err" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- 感謝畫面 -->
+    <section id="v-thanks" class="view hidden">
+      <div class="done">
+        <div class="done-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="draw" d="M5 12.5l4.2 4.2L19 7"/></svg>
+        </div>
+        <h1 class="done-title" tabindex="-1" id="thanks-title">謝謝您，我們收到了。</h1>
+      </div>
+
+      <div class="low-note hidden" id="low-note">
+        <span class="low-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        </span>
+        <p>謝謝您告訴我們。負責的顧問會在兩個工作天內打電話給您，了解狀況、一起想辦法。</p>
+      </div>
+
+      <div class="expand open" id="invite-wrap">
+        <div class="expand-inner">
+          <div class="card invite hidden" id="invite">
+            <h2 class="invite-title" id="inv-title"></h2>
+            <p class="invite-sub" id="inv-sub"></p>
+            <p class="online-note hidden" id="online-note"></p>
+
+            <div class="go">
+              <a class="btn btn-primary" id="go-google" href="#" target="_blank" rel="noopener noreferrer">
+                <span class="btn-label" id="go-label"></span>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+              </a>
+              <p class="copied" id="copied" role="status"></p>
+            </div>
+
+            <div class="quote-box hidden" id="quote-box">
+              <p class="quote-label">您寫的內容（也可以長按複製）：</p>
+              <div class="quote" id="quote"></div>
+            </div>
+
+            <div class="how hidden" id="how">
+              <p>如果畫面要您登入，用平常的 Google 帳號登入就好。</p>
+              <p id="how-steps">到了 Google 之後，選星等、貼上文字、按送出就完成了。給幾顆星、寫什麼都由您決定。</p>
+            </div>
+
+            <div class="center"><button type="button" class="link" id="no-thanks">不用了，謝謝</button></div>
+          </div>
+        </div>
+      </div>
+      <p class="bye hidden" id="bye" role="status">好的，謝謝您。</p>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot">
+    <p class="foot-org">橘子蘋果程式學苑</p>
+    <div class="unsub hidden" id="unsub-area">
+      <button type="button" class="link link-small" id="unsub">不想再收到問卷，請點這裡</button>
+      <div class="unsub-confirm hidden" id="unsub-confirm">
+        <p>確定不再收到橘子蘋果的課後問卷嗎？上課與繳費通知不受影響。</p>
+        <button type="button" class="btn btn-quiet" id="unsub-yes"><span class="spinner" aria-hidden="true"></span><span class="btn-label">確定，不要再寄</span></button>
+        <p class="err err-center" id="unsub-err" role="alert"></p>
+      </div>
+      <p class="unsub-done hidden" id="unsub-done" role="status">已為您停止寄送課後問卷。上課與繳費通知不受影響。</p>
+    </div>
+  </footer>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/survey.js"></script>
+</body>
+</html>
