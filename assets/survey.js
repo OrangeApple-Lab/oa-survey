@@ -32,7 +32,8 @@
   var lastH = 0;
   function reportHeight() {
     if (!inFrame) return;
-    var h = Math.ceil(document.documentElement.scrollHeight);
+    // 量內容本身的高度；不用 documentElement.scrollHeight（它至少等於視窗高，iframe 越撐越高）
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
     if (h === lastH) return;
     lastH = h;
     try { window.parent.postMessage({ oaSurvey: 'height', h: h }, '*'); } catch (e) { /* 忽略 */ }

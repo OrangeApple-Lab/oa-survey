@@ -44,6 +44,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { display: flow-root; } /* 把子元素的外距算進 body 高度，回報給官網的高度才準 */
 body {
   font-family: var(--font);
   font-size: 17px;
