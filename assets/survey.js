@@ -396,7 +396,7 @@
         $('online-note').classList.add('hidden');
       }
       var go = $('go-google');
-      go.href = MOCK ? '#' : r.reviewUrl;
+      go.href = MOCK ? '#' : (/^https:\/\//.test(r.reviewUrl) ? r.reviewUrl : '#');
       $('go-label').textContent = q2 ? '複製我寫的內容，前往 Google' : (shortMode ? '前往 Google 更新評論' : '前往 Google 留評論');
       go.setAttribute('aria-label', $('go-label').textContent + '（另開新視窗）');
       $('quote').textContent = q2 || '';

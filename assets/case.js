@@ -107,7 +107,7 @@
       card.appendChild(actions);
     } else {
       title.textContent = '找不到這筆紀錄';
-      card.appendChild(el('p', 'status-body', '請從低分通知信裡的連結重新打開。'));
+      card.appendChild(el('p', 'status-body', '請從低分通知訊息裡的連結重新打開。'));
     }
     box.appendChild(card);
     show('v-status', title);
