@@ -61,8 +61,9 @@
     var i = {
       name: '小安', course: 'Minecraft 程式設計', score: 2, kind: '第4次', deadline: '2026-12-10 21:00',
       result: '', closed: '', handler: '', reasons: [], note: '', call1: '', call2: '', msg: '',
+      q1why: '孩子說最近聽不太懂，回家也不太想練習。',
       q3: '最近上課時間跟學校社團撞到，孩子常常趕不上開頭，有點跟不上進度。',
-      q2: '', changes: ['還看不太出來'],
+      q2: '', changes: ['還看不太出來'], qother: '',
       engage: '不太想上', improve: ['課程難度或進度', '上課時間或調課']
     };
     if (MOCK === 'closed') {
@@ -160,11 +161,13 @@
     st.textContent = info.result ? (info.result + (info.closed ? '，' + info.closed + ' 結案' : '')) : '尚未填寫';
     st.classList.toggle('is-open', !info.closed);
 
+    setSaid($('c-q1why'), info.q1why);
     setSaid($('c-engage'), info.engage);
     setTags($('c-improve'), info.improve);
     setSaid($('c-q3'), info.q3);
     setSaid($('c-q2'), info.q2);
     setTags($('c-changes'), info.changes);
+    setSaid($('c-qother'), info.qother);
 
     $('handler').value = info.handler || '';
     $('note').value = info.note || '';

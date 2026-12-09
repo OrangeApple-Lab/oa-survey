@@ -73,10 +73,20 @@
           <button type="button" class="score" data-v="5" aria-pressed="false" aria-label="5 分，很滿意"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M7.5 14q4.5 4.5 9 0" stroke-linecap="round"/></svg><b>5</b></button>
         </div>
         <div class="ends" aria-hidden="true"><span>很不滿意</span><span>很滿意</span></div>
+        <!-- 給 1～3 分才跳出來（資料欄位 q1why，選填，內部看） -->
+        <div class="expand" id="why-wrap">
+          <div class="expand-inner">
+            <div class="sub">
+              <label class="sub-title" for="q1why">可以說說是哪件事，讓您覺得不夠<span class="nw">滿意嗎？<span class="q-req">選填</span></span></label>
+              <p class="hint" id="q1why-hint">您寫的內容只有負責顧問和主管會看到，我們用它來改善課程與安排。需要老師調整時，由教學部轉達重點，不會直接把您的原文給老師。</p>
+              <textarea id="q1why" class="field" maxlength="2000" rows="3" aria-describedby="q1why-hint"></textarea>
+            </div>
+          </div>
+        </div>
         <p class="err" id="q1-err" role="alert"></p>
       </div>
 
-      <!-- 第 2 題：孩子喜歡來上課嗎（資料欄位 engage，必填，3 選 1） -->
+      <!-- 第 2 題：孩子喜歡來上課嗎（資料欄位 engage，必填，3 選 1；12-09 晚改成左負面、右正面，跟第 1 題同方向） -->
       <div class="card q t-teal" id="q-engage">
         <fieldset class="fs">
           <legend class="q-head">
@@ -84,15 +94,15 @@
             <span class="q-title"><span class="q-kicker">第 2 題・共 <span class="js-qcount">5</span> 題</span><span class="js-name"></span>喜歡來上課<span class="nw">嗎？<span class="q-req">必填</span></span></span>
           </legend>
           <div class="seg seg3" id="engage">
-            <label class="opt"><input type="radio" name="engage" value="很期待"><span class="opt-face"><span class="radio" aria-hidden="true"></span>很期待</span></label>
-            <label class="opt"><input type="radio" name="engage" value="普通"><span class="opt-face"><span class="radio" aria-hidden="true"></span>普通</span></label>
             <label class="opt"><input type="radio" name="engage" value="不太想上"><span class="opt-face"><span class="radio" aria-hidden="true"></span>不太想上</span></label>
+            <label class="opt"><input type="radio" name="engage" value="普通"><span class="opt-face"><span class="radio" aria-hidden="true"></span>普通</span></label>
+            <label class="opt"><input type="radio" name="engage" value="很期待"><span class="opt-face"><span class="radio" aria-hidden="true"></span>很期待</span></label>
           </div>
         </fieldset>
         <p class="err" id="engage-err" role="alert"></p>
       </div>
 
-      <!-- 第 3 題：有哪些地方可以再好一點（資料欄位 improve，必填，複選；選項由後台給） -->
+      <!-- 第 3 題：有哪些地方可以再好一點（資料欄位 improve，必填，複選；選項由後台給）＋勾了「目前都很好」以外才跳出的追問（q3，選填，內部看；標題跟著勾選變，survey.js syncQ3More） -->
       <div class="card q t-sky" id="q-improve">
         <fieldset class="fs">
           <legend class="q-head">
@@ -103,24 +113,23 @@
           <div class="chips" id="improve-chips"></div>
         </fieldset>
         <p class="err" id="improve-err" role="alert"></p>
-      </div>
-
-      <!-- 第 4 題：還有什麼想多說的（資料欄位 q3，內部看）；第 3 題勾了項目時，標題改成追問該項目（survey.js syncQ4Title） -->
-      <div class="card q t-rose">
-        <div class="q-head">
-          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
-          <h2 class="q-title"><span class="q-kicker">第 4 題・共 <span class="js-qcount">5</span> 題</span><label for="q3" id="q3-title">還有什麼想多說的嗎？</label><span class="q-req">選填</span></h2>
+        <div class="expand" id="imp-more-wrap">
+          <div class="expand-inner">
+            <div class="sub">
+              <label class="sub-title" for="q3"><span id="q3-title">可以多說一點是什麼情況嗎？</span><span class="q-req">選填</span></label>
+              <p class="hint" id="q3-hint">上面寫過的就不用重寫。您寫的內容只有負責顧問和主管會看到，我們用它來改善課程與安排。需要老師調整時，由教學部轉達重點，不會直接把您的原文給老師。</p>
+              <textarea id="q3" class="field" maxlength="2000" rows="3" aria-describedby="q3-hint"></textarea>
+            </div>
+          </div>
         </div>
-        <p class="hint" id="q3-hint">您寫的內容只有負責顧問和主管會看到，我們用它來改善課程與安排。需要老師調整時，由教學部轉達重點，不會直接把您的原文給老師。</p>
-        <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
       </div>
 
-      <!-- 第 5 題：看到的改變（資料欄位 changes，有選項的課程必填）＋補充（q2，會公開）＋同意放官網（q4）；有選項的課程才出現 -->
+      <!-- 第 4 題：看到的改變（資料欄位 changes，有選項的課程必填）＋補充（q2，會公開）＋同意放官網（q4）；有選項的課程才出現 -->
       <div class="card q t-leaf hidden" id="q-change">
         <fieldset class="fs">
           <legend class="q-head">
             <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg></span>
-            <span class="q-title" id="qc-title"><span class="q-kicker">第 5 題・共 <span class="js-qcount">5</span> 題</span>這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？<span class="q-req">必填</span></span></span>
+            <span class="q-title" id="qc-title"><span class="q-kicker">第 4 題・共 <span class="js-qcount">5</span> 題</span>這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？<span class="q-req">必填</span></span></span>
           </legend>
           <p class="hint" id="qc-hint">可以複選；還沒看到也沒關係，選「還看不太出來」。</p>
           <div class="chips" id="chips"></div>
@@ -159,6 +168,16 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 最後一題：其他想說的（資料欄位 qother，選填，內部看）；有「孩子的改變」是第 5 題，沒有是第 4 題 -->
+      <div class="card q t-rose" id="q-other">
+        <div class="q-head">
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+          <h2 class="q-title"><span class="q-kicker">第 <span class="js-qn-other">5</span> 題・共 <span class="js-qcount">5</span> 題</span><label for="qother">還有其他想跟我們說的嗎？</label><span class="q-req">選填</span></h2>
+        </div>
+        <p class="hint" id="qother-hint">稱讚、建議，或上面沒問到的事都可以。只有負責顧問和主管會看到。</p>
+        <textarea id="qother" class="field" maxlength="2000" rows="3" aria-describedby="qother-hint"></textarea>
       </div>
 
       <div class="submit-row">

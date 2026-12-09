@@ -224,6 +224,7 @@
     var eg0 = document.querySelector('input[name="engage"]:checked');  // 瀏覽器還原的勾選，同步回 state
     state.engage = eg0 ? eg0.value : '';
     fill('.js-qcount', state.hasChanges ? '5' : '4');
+    fill('.js-qn-other', state.hasChanges ? '5' : '4');
     showUnsub();
     if (PRESET >= 1 && PRESET <= 5) pick(PRESET, true);
     if (MOCK === 'filled') prefillDemo();
@@ -237,6 +238,8 @@
     scoreBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-v')) === v)); });
     $('scores').classList.add('has-pick');
     clearErr('q1-err', $('q1-box'));
+    setOpen($('why-wrap'), v <= 3);  // 給 1～3 分才跳出「哪件事讓您不夠滿意」
+    reportHeight();
   }
   scoreBtns.forEach(function (b, i) {
     b.addEventListener('click', function () { pick(Number(b.getAttribute('data-v'))); });
@@ -296,19 +299,21 @@
           });
         }
         clearErr('improve-err', $('q-improve'));
-        syncQ4Title();
+        syncQ3More();
       });
     });
-    syncQ4Title();
+    syncQ3More();
   }
-  /** 第 4 題標題：第 3 題勾了實際項目，就追問該項目；沒勾或只勾「目前都很好」，維持原題。 */
-  var Q4_DEFAULT = '還有什麼想多說的嗎？';
-  function syncQ4Title() {
-    var picked = improveInputs.filter(function (c) { return c.checked && c.value !== ALL_GOOD; }).map(function (c) { return c.value; });
-    var t = Q4_DEFAULT;
+  /** 第 3 題追問：勾了「目前都很好」以外的項目才跳出打字格，標題帶出勾的項目（12-09 晚，原本是獨立的第 4 題）。 */
+  function realImprove() { return improveInputs.filter(function (c) { return c.checked && c.value !== ALL_GOOD; }).map(function (c) { return c.value; }); }
+  function syncQ3More() {
+    var picked = realImprove();
+    var t = '可以多說一點是什麼情況嗎？';
     if (picked.length === 1) t = '您勾的「' + picked[0] + '」，可以多說一點是什麼情況嗎？';
     else if (picked.length > 1) t = '您勾的「' + picked[0] + '」等 ' + picked.length + ' 項，可以多說一點是什麼情況嗎？';
     $('q3-title').textContent = t;
+    setOpen($('imp-more-wrap'), picked.length > 0);
+    reportHeight();
   }
 
   /* ───────── 第 5 題：改變（複選，「還看不太出來」互斥） ───────── */
@@ -352,18 +357,18 @@
     reportHeight();
   }
   $('q2').addEventListener('input', syncConsent);
-  $('q3').addEventListener('input', reportHeight);
+  ['q1why', 'q3', 'qother'].forEach(function (id) { $(id).addEventListener('input', reportHeight); });
   Array.prototype.forEach.call(document.querySelectorAll('input[name="q4"]'), function (r) {
     r.addEventListener('change', function () { clearErr('q4-err', $('q4-box')); });
   });
   // 一開始先收合
-  ['story-wrap', 'none-note-wrap', 'consent-wrap'].forEach(function (id) { setOpen($(id), false); });
+  ['story-wrap', 'none-note-wrap', 'consent-wrap', 'why-wrap', 'imp-more-wrap'].forEach(function (id) { setOpen($(id), false); });
 
   function prefillDemo() {
     pick(5);
     var eg = engageInputs[0]; if (eg) { eg.checked = true; state.engage = eg.value; }
     var ag = improveInputs.filter(function (c) { return c.value === ALL_GOOD; })[0]; if (ag) ag.checked = true;
-    $('q3').value = '老師很有耐心，謝謝。';
+    $('qother').value = '老師很有耐心，謝謝。';
     if (chipInputs[1]) chipInputs[1].checked = true;
     if (chipInputs[3]) chipInputs[3].checked = true;
     $('q2').value = MOCK_Q2;
@@ -415,7 +420,9 @@
       q1: state.score,
       engage: engageEl.value,
       improve: improve,
-      q3: $('q3').value.trim().slice(0, 2000),
+      q1why: state.score <= 3 ? $('q1why').value.trim().slice(0, 2000) : '',   // 只送畫面上有跳出來的格子
+      q3: realImprove().length ? $('q3').value.trim().slice(0, 2000) : '',
+      qother: $('qother').value.trim().slice(0, 2000),
       changes: changes,
       q2: q2.slice(0, 1000),
       q4: q2 ? q4el.value : ''
