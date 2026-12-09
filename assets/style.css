@@ -112,7 +112,7 @@ p, .hint { text-wrap: pretty; }
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink);
   background: var(--orange-light); border-radius: var(--r-pill);
-  padding: 6px 14px 6px 12px; margin-bottom: 16px; max-width: 100%;
+  padding: 6px 14px 6px 12px; margin-bottom: 16px; max-width: calc(100% - 110px); /* 右上留給裝飾圓，課名很長時換行不壓到 */
 }
 .course-pill .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 .hero-title { font-size: 27px; line-height: 1.4; letter-spacing: 0.01em; margin-bottom: 12px; padding-right: 110px; }
@@ -123,7 +123,7 @@ p, .hint { text-wrap: pretty; }
 /* ───────── 題目卡（每題一個小圖示＋左側色條） ───────── */
 .q { position: relative; overflow: hidden; margin-top: 16px; transition: box-shadow .25s var(--ease-out); }
 .q::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tint-strong, var(--orange)); }
-.t-orange { --tint: #FFF0D2; --tint-strong: #FFA300; }
+.t-orange { --tint: var(--orange-light); --tint-strong: #FFA300; }
 .t-teal   { --tint: #DDF6F3; --tint-strong: #00C4B3; }
 .t-sky    { --tint: #E4EEFB; --tint-strong: #7FA8E0; }
 .t-rose   { --tint: #FBE6E4; --tint-strong: #E99A92; }
@@ -157,7 +157,8 @@ p, .hint { text-wrap: pretty; }
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .hint { font-size: 15px; line-height: 1.7; color: var(--mute); margin: 10px 0 16px 52px; }
-.q .chips, .q .seg3 { margin-top: 16px; }
+.q .chips { margin-top: 16px; }
+.q .seg.seg3 { margin-top: 0; padding-top: 16px; } /* 標題是浮動排版，上外距會被吃掉，改用內距 */
 .q.is-err .chip-face { border-color: var(--danger-line); }
 .fs { border: 0; margin: 0; padding: 0; min-width: 0; }
 .fs > legend { float: left; width: 100%; }
@@ -410,7 +411,7 @@ p, .hint { text-wrap: pretty; }
   width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--orange); color: var(--ink);
-  box-shadow: 0 0 0 10px #FFF0D2;
+  box-shadow: 0 0 0 10px var(--orange-light);
   animation: pop .6s var(--ease-spring) both;
 }
 .done-mark .draw { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw .5s var(--ease-out) .35s forwards; }
@@ -539,7 +540,7 @@ p, .hint { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; animation-delay: 0s !important; scroll-behavior: auto !important;
   }
   .done-mark .draw { stroke-dashoffset: 0; }
   .confetti i { opacity: 1; transform: rotate(var(--r)); }
