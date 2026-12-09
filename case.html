@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FAF9F6">
-<title>填處理紀錄｜橘子蘋果程式學苑</title>
+<title>低分處理紀錄｜橘子蘋果程式學苑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
@@ -36,8 +36,8 @@
     <!-- 處理紀錄表 -->
     <section id="v-form" class="view hidden">
       <div class="case-head">
-        <h1 tabindex="-1" id="case-title">填處理紀錄</h1>
-        <p>處理日期系統會自動記。</p>
+        <h1 tabindex="-1" id="case-title">低分處理紀錄</h1>
+        <p>聯絡完家長就來更新。只有家長確認問題解決了，才選「已解決」。</p>
       </div>
 
       <div class="card case-sum">
@@ -48,82 +48,67 @@
           </div>
           <div class="score-badge" id="c-score-box"><b id="c-score"></b><span>分</span></div>
         </div>
+        <div class="state-banner" id="c-state"></div>
         <dl class="meta">
           <dt>問卷</dt><dd id="c-kind"></dd>
-          <dt>處理期限</dt><dd id="c-deadline"></dd>
-          <dt>目前</dt><dd><span class="state-pill" id="c-state"></span></dd>
+          <dt>負責</dt><dd id="c-windows"></dd>
+          <dt>第一次聯絡期限</dt><dd id="c-deadline"></dd>
         </dl>
       </div>
 
       <div class="card said">
         <h2>家長寫的</h2>
-        <div class="said-item">
-          <p class="said-label">不滿意的原因</p>
-          <p class="said-text" id="c-q1why"></p>
-        </div>
-        <div class="said-item">
-          <p class="said-label">孩子喜歡來上課嗎</p>
-          <p class="said-text" id="c-engage"></p>
-        </div>
-        <div class="said-item">
-          <p class="said-label">可以再好一點的地方</p>
-          <div id="c-improve"></div>
-        </div>
-        <div class="said-item">
-          <p class="said-label">可以再好一點（補充）</p>
-          <p class="said-text" id="c-q3"></p>
-        </div>
-        <div class="said-item">
-          <p class="said-label">看到的改變</p>
-          <div id="c-changes"></div>
-        </div>
-        <div class="said-item">
-          <p class="said-label">想跟其他家長說的話</p>
-          <p class="said-text" id="c-q2"></p>
-        </div>
-        <div class="said-item">
-          <p class="said-label">其他想說的</p>
-          <p class="said-text" id="c-qother"></p>
-        </div>
+        <table class="kv" id="c-said"></table>
+      </div>
+
+      <div class="card said">
+        <h2>學生狀況</h2>
+        <table class="kv" id="c-student"></table>
+        <p class="f-hint" id="c-corp-wrap">家長電話請到 <a id="c-corp" target="_blank" rel="noopener">corp 學生頁</a> 看（這裡不放電話）。</p>
+      </div>
+
+      <div class="card said hidden" id="history-card">
+        <h2>處理歷程</h2>
+        <ol class="history" id="c-history"></ol>
       </div>
 
       <div class="card form-card">
+        <h2 id="form-title">這次聯絡的結果</h2>
         <div class="f">
           <label class="f-label" for="handler">處理人</label>
           <input class="input" type="text" id="handler" maxlength="30" autocomplete="name">
         </div>
 
         <fieldset class="f fs" id="result-box">
-          <legend class="f-label">處理結果</legend>
-          <div class="pills grid2" id="results"></div>
+          <legend class="f-label">結果</legend>
+          <div class="result-pick" id="results">
+            <label class="rp rp-track"><input type="radio" name="result" value="追蹤中"><span class="rp-face"><b>🟡 追蹤中</b><small>聯絡過了，但問題還沒解決</small></span></label>
+            <label class="rp rp-done"><input type="radio" name="result" value="已解決"><span class="rp-face"><b>🟢 已解決</b><small>家長確認沒問題了</small></span></label>
+          </div>
         </fieldset>
 
-        <fieldset class="f fs">
-          <legend class="f-label">原因<small>可複選，只用於每月分析改善，不用於考核</small></legend>
-          <div class="pills" id="reasons"></div>
-        </fieldset>
-
-        <div class="f">
-          <label class="f-label" for="note">備註</label>
-          <textarea class="field" id="note" maxlength="1000" rows="3" aria-describedby="note-hint"></textarea>
-          <p class="f-hint" id="note-hint">選「已解決」的，寫怎麼處理的。</p>
-        </div>
-
-        <div class="expand" id="unreach">
+        <div class="expand" id="track-more">
           <div class="expand-inner">
-            <div class="unreach-grid">
-              <div><label class="f-label" for="call1">第 1 次撥打時間</label><input class="input" type="text" id="call1" inputmode="numeric" placeholder="例：2026-11-10 14:30"></div>
-              <div><label class="f-label" for="call2">第 2 次撥打時間</label><input class="input" type="text" id="call2" inputmode="numeric" placeholder="例：2026-11-10 16:00"></div>
-              <div><label class="f-label" for="msg">傳訊息時間</label><input class="input" type="text" id="msg" inputmode="numeric" placeholder="例：2026-11-10 16:05"></div>
+            <fieldset class="f fs track-box">
+              <legend class="f-label">為什麼還要追蹤</legend>
+              <div class="pills" id="tracks"></div>
+            </fieldset>
+            <div class="f track-box">
+              <label class="f-label" for="next">下次聯絡日<small>最晚 14 天內；當天系統會提醒你</small></label>
+              <input class="input" type="date" id="next">
             </div>
           </div>
         </div>
 
         <div class="f">
-          <label class="f-label" for="closed">結案日期</label>
-          <input class="input" type="date" id="closed" aria-describedby="closed-hint">
-          <p class="f-hint" id="closed-hint">「需後續追蹤」「已轉教學部」「聯絡不到」的，事情結束後再打開同一個連結補填。「已解決」不填會自動記今天。</p>
+          <label class="f-label" for="note" id="note-label">這次談了什麼</label>
+          <textarea class="field" id="note" maxlength="1000" rows="3"></textarea>
         </div>
+
+        <fieldset class="f fs">
+          <legend class="f-label">問題類型<small>可複選，只用於每月分析改善，不用於考核</small></legend>
+          <div class="pills" id="reasons"></div>
+        </fieldset>
 
         <div class="save-row">
           <button type="button" class="btn btn-primary" id="save"><span class="spinner" aria-hidden="true"></span><span class="btn-label">儲存</span></button>

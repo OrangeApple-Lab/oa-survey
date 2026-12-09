@@ -1,10 +1,11 @@
 /*
- * 橘子蘋果程式學苑｜課後問卷「填處理紀錄」頁（給內部顧問）
+ * 橘子蘋果程式學苑｜課後問卷「低分處理紀錄」頁（給內部顧問）
  * 資料格式照 ~/oa-survey/API約定_v2.md 第 5 節：
  *   讀：GET  EXEC_URL?a=case_get&k=處理代碼
- *   寫：POST EXEC_URL（text/plain）{ a:'case_save', k, handler, result, reasons, note, call1, call2, msg, closed }
- * 驗證規則同後台 saveCase()：已解決要寫備註；聯絡不到要兩次撥打＋一次傳訊息；時間格式 2026-11-10 14:30。
- * 預覽模式：?mock=ok／closed／invalid／error／loading，不連後台。
+ *   寫：POST EXEC_URL（text/plain）{ a:'case_save', k, handler, result, track, next, reasons, note }
+ * 12-09 晚起三種狀態：待處理／追蹤中／已解決，只有已解決算完成。
+ *   追蹤中要選追蹤原因、填下次聯絡日（明天起、最晚 14 天內）；兩種都要寫這次的內容。每次儲存加一行處理歷程。
+ * 預覽模式：?mock=ok／tracking／closed／invalid／error／loading，不連後台。
  */
 (function () {
   'use strict';
@@ -16,7 +17,7 @@
   var MOCK = params.get('mock');
   var KEY = params.get('k') || '';
   var KEY_RE = /^[A-Za-z0-9_-]{16,64}$/;
-  var TIME_RE = /^\d{4}-\d{2}-\d{2}( \d{1,2}:\d{2})?$/;
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   var $ = function (id) { return document.getElementById(id); };
   var info = null;
@@ -51,7 +52,8 @@
   /* ───────── 預覽模式 ───────── */
   function wait(ms, v) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms); }); }
   var MOCK_LISTS = {
-    results: ['已解決', '需後續追蹤', '聯絡不到', '已轉教學部'],
+    results: ['追蹤中', '已解決'],
+    tracks: ['還要再談', '已轉教學部，等回訪', '這次沒聯絡到'],
     reasons: ['教學內容', '輔導老師', '進度跟不上', '排課時間', '設備網路', '價格退費', '顧問服務', '其他']
   };
   function mockGet() {
@@ -60,17 +62,24 @@
     if (MOCK === 'error') return wait(600, { status: 'error' });
     var i = {
       name: '小安', course: 'Minecraft 程式設計', score: 2, kind: '第4次', deadline: '2026-12-10 21:00',
-      result: '', closed: '', handler: '', reasons: [], note: '', call1: '', call2: '', msg: '',
+      state: '待處理', result: '', track: '', next: '', closed: '', handler: '王顧問', windows: '王顧問', reasons: [], history: [],
+      today: '2026-12-09', nextMax: '2026-12-23',
+      student: { attended: '4／16 堂', absent: '最近沒有缺席', term: '新生第一期', cooling: true, history: '這是第一份', slot: '週六 10:00–11:30', place: '線上課', corp: 'https://corp.orangeapple.co/' },
       q1why: '孩子說最近聽不太懂，回家也不太想練習。',
       q3: '最近上課時間跟學校社團撞到，孩子常常趕不上開頭，有點跟不上進度。',
       q2: '', changes: ['還看不太出來'], qother: '',
       engage: '不太想上', improve: ['課程難度或進度', '上課時間或調課']
     };
-    if (MOCK === 'closed') {
-      i.result = '已解決'; i.closed = '2026-12-09'; i.handler = '王顧問';
-      i.reasons = ['排課時間']; i.note = '已與家長通話，協助改到週六上午班，家長同意。';
+    if (MOCK === 'tracking') {
+      i.state = '追蹤中'; i.result = '追蹤中'; i.track = '已轉教學部，等回訪'; i.next = '2026-12-15';
+      i.history = ['12/9 15:30｜王顧問｜追蹤中（已轉教學部，等回訪），下次聯絡 12/15｜家長希望換時段，已請教學部找週六上午班。'];
     }
-    return wait(600, { status: 'ok', info: i, results: MOCK_LISTS.results, reasons: MOCK_LISTS.reasons });
+    if (MOCK === 'closed') {
+      i.state = '已解決'; i.result = '已解決'; i.closed = '2026-12-15'; i.reasons = ['排課時間'];
+      i.history = ['12/9 15:30｜王顧問｜追蹤中（已轉教學部，等回訪），下次聯絡 12/15｜家長希望換時段，已請教學部找週六上午班。',
+                   '12/15 10:05｜王顧問｜已解決｜已改到週六上午班，家長說孩子比較跟得上了。'];
+    }
+    return wait(600, { status: 'ok', info: i, results: MOCK_LISTS.results, tracks: MOCK_LISTS.tracks, reasons: MOCK_LISTS.reasons });
   }
 
   /* ───────── 畫面切換 ───────── */
@@ -148,6 +157,50 @@
     return label;
   }
 
+  function fmtDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+    if (!m) return ymd || '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number(m[2]) + '/' + Number(m[3]) + '（' + '日一二三四五六'.charAt(d.getDay()) + '）';
+  }
+  function renderState() {
+    var st = $('c-state');
+    st.className = 'state-banner';
+    if (info.state === '已解決') {
+      st.classList.add('is-done');
+      st.textContent = '🟢 已解決' + (info.closed ? '｜' + fmtDate(info.closed) + ' 結案' : '') + '。不會再提醒任何人。';
+    } else if (info.state === '追蹤中') {
+      st.classList.add('is-track');
+      st.textContent = '🟡 追蹤中｜下次聯絡 ' + fmtDate(info.next) + (info.track ? '（' + info.track + '）' : '') + '。當天系統會提醒你。';
+    } else {
+      st.classList.add('is-open');
+      st.textContent = '🔴 待處理｜請在 ' + (info.deadline || '期限') + ' 前打電話給家長。';
+    }
+    $('form-title').textContent = info.state === '已解決' ? '要補充或重新打開這筆，也可以再儲存一次' : '這次聯絡的結果';
+    var h = Array.isArray(info.history) ? info.history : [];
+    $('history-card').classList.toggle('hidden', !h.length);
+    var ol = $('c-history'); ol.textContent = '';
+    h.forEach(function (line) {
+      var parts = String(line).split('｜');
+      var li = el('li');
+      li.appendChild(el('p', 'h-when', parts.slice(0, 3).join('｜')));
+      if (parts.length > 3) li.appendChild(el('p', 'h-note', parts.slice(3).join('｜')));
+      ol.appendChild(li);
+    });
+  }
+  function kvRow(table, label, value, opts) {
+    var tr = el('tr');
+    tr.appendChild(el('th', null, label));
+    var td = el('td');
+    var t = (value || '').toString().trim();
+    if (!t) { td.textContent = '沒寫'; td.className = 'is-empty'; }
+    else if (opts && opts.quote) { td.appendChild(el('span', 'kv-quote', '「' + t + '」')); }
+    else td.textContent = t;
+    if (opts && opts.warn) td.appendChild(el('span', 'warn-chip', opts.warn));
+    tr.appendChild(td);
+    table.appendChild(tr);
+  }
+
   function render(r) {
     info = r.info;
     $('c-name').textContent = info.name || '';
@@ -155,64 +208,67 @@
     $('c-score').textContent = String(info.score || '');
     $('c-score-box').classList.toggle('is-low', Number(info.score) <= 2);
     $('c-score-box').setAttribute('aria-label', (info.score || '') + ' 分');
-    $('c-kind').textContent = info.kind || '';
+    $('c-kind').textContent = info.kind === '第4次' ? '第 4 堂問卷' : '最後一堂問卷';
+    $('c-windows').textContent = info.windows || '（未知）';
     $('c-deadline').textContent = info.deadline || '';
-    var st = $('c-state');
-    st.textContent = info.result ? (info.result + (info.closed ? '，' + info.closed + ' 結案' : '')) : '尚未填寫';
-    st.classList.toggle('is-open', !info.closed);
 
-    setSaid($('c-q1why'), info.q1why);
-    setSaid($('c-engage'), info.engage);
-    setTags($('c-improve'), info.improve);
-    setSaid($('c-q3'), info.q3);
-    setSaid($('c-q2'), info.q2);
-    setTags($('c-changes'), info.changes);
-    setSaid($('c-qother'), info.qother);
+    var said = $('c-said'); said.textContent = '';
+    if (Number(info.score) <= 3) kvRow(said, '不滿意的原因', info.q1why, { quote: true });
+    kvRow(said, '可以再好一點', (info.improve || []).join('、'));
+    if (info.q3) kvRow(said, '補充', info.q3, { quote: true });
+    kvRow(said, '孩子喜歡上課嗎', info.engage);
+    var real = (info.changes || []).filter(function (c) { return c && c !== '還看不太出來'; });
+    if (real.length) kvRow(said, '家長看到的改變', real.join('、'));
+    if (info.q2) kvRow(said, '想跟其他家長說', info.q2, { quote: true });
+    kvRow(said, '其他想說的', info.qother, { quote: true });
 
+    var s = info.student || {};
+    var stu = $('c-student'); stu.textContent = '';
+    kvRow(stu, '出席', [s.attended, s.absent].filter(Boolean).join('，'));
+    kvRow(stu, '報名', s.term, s.cooling ? { warn: '還在猶豫期內' } : null);
+    kvRow(stu, '歷次分數', s.history === '這是第一份' ? '第一次填問卷' : s.history);
+    kvRow(stu, '班級', [s.slot, s.place].filter(Boolean).join('｜'));
+    if (s.corp) $('c-corp').href = s.corp; else $('c-corp-wrap').textContent = '家長電話請到 corp 看（這裡不放電話）。';
+
+    renderState();
     $('handler').value = info.handler || '';
-    $('note').value = info.note || '';
-    $('call1').value = info.call1 || '';
-    $('call2').value = info.call2 || '';
-    $('msg').value = info.msg || '';
-    $('closed').value = /^\d{4}-\d{2}-\d{2}$/.test(info.closed || '') ? info.closed : '';
-
-    var rs = $('results'); rs.textContent = '';
-    (r.results || []).forEach(function (v) {
-      var p = optionPill('radio', 'result', v, v === info.result);
-      p.querySelector('input').addEventListener('change', toggleUnreach);
-      rs.appendChild(p);
+    $('note').value = '';
+    $('next').min = nextMin();
+    $('next').max = info.nextMax || '';
+    $('next').value = info.state === '追蹤中' && info.next > (info.today || '') ? info.next : '';
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=result]'), function (n) {
+      n.checked = n.value === info.result && info.state === '追蹤中';
+      n.addEventListener('change', toggleTrack);
     });
+    var tk = $('tracks'); tk.textContent = '';
+    (r.tracks || []).forEach(function (v) { tk.appendChild(optionPill('radio', 'track', v, v === info.track && info.state === '追蹤中')); });
     var rn = $('reasons'); rn.textContent = '';
     var picked = Array.isArray(info.reasons) ? info.reasons : [];
     (r.reasons || []).forEach(function (v) { rn.appendChild(optionPill('checkbox', 'reason', v, picked.indexOf(v) >= 0)); });
 
-    toggleUnreach();
+    toggleTrack();
     show('v-form', $('case-title'));
   }
-  function setSaid(node, text) {
-    var t = (text || '').trim();
-    node.textContent = t || '未填';
-    node.classList.toggle('is-empty', !t);
-  }
-  /** 複選題答案：有勾就排成標籤，沒勾寫「未填」。 */
-  function setTags(node, items) {
-    node.textContent = '';
-    var list = Array.isArray(items) ? items.filter(String) : [];
-    if (!list.length) { node.appendChild(el('p', 'said-text is-empty', '未填')); return; }
-    var box = el('div', 'tag-list');
-    list.forEach(function (c) { box.appendChild(el('span', 'tag', c)); });
-    node.appendChild(box);
+  function nextMin() {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(info.today || '');
+    if (!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
 
-  function selectedResult() {
-    var r = document.querySelector('input[name=result]:checked');
+  function selected(name) {
+    var r = document.querySelector('input[name=' + name + ']:checked');
     return r ? r.value : '';
   }
-  function toggleUnreach() {
-    var open = selectedResult() === '聯絡不到';
-    var w = $('unreach');
+  function toggleTrack() {
+    var res = selected('result');
+    var open = res === '追蹤中';
+    var w = $('track-more');
     w.classList.toggle('open', open);
     if (open) w.removeAttribute('inert'); else w.setAttribute('inert', '');
+    $('note-label').textContent = res === '已解決' ? '怎麼解決的' : '這次談了什麼';
+    $('note').placeholder = res === '已解決' ? '例：已改到週六上午班，家長說孩子比較跟得上了。' : '例：家長希望換時段，已請教學部找週六上午班。';
   }
 
   /* ───────── 儲存 ───────── */
@@ -222,15 +278,15 @@
     o.className = 'out ' + (ok ? 'ok' : 'bad');
   }
   function validate(form) {
-    var has = function (v, old) { return TIME_RE.test(v) || !!old; };
     if (!form.handler) return { msg: '請填處理人。', field: $('handler') };
-    if (!form.result) return { msg: '請選處理結果。', field: document.querySelector('input[name=result]') };
-    if (form.result === '已解決' && !form.note && !info.note) return { msg: '選「已解決」請在備註寫怎麼處理的。', field: $('note') };
-    if (form.result === '聯絡不到' && !(has(form.call1, info.call1) && has(form.call2, info.call2) && has(form.msg, info.msg))) {
-      return { msg: '選「聯絡不到」請填兩次撥打時間和一次傳訊息時間（格式：2026-11-10 14:30）。', field: $('call1') };
+    if (!form.result) return { msg: '請選結果：追蹤中或已解決。', field: document.querySelector('input[name=result]') };
+    if (form.result === '追蹤中') {
+      if (!form.track) return { msg: '請選為什麼還要追蹤。', field: document.querySelector('input[name=track]') };
+      if (!DATE_RE.test(form.next) || form.next < nextMin() || (info.nextMax && form.next > info.nextMax)) {
+        return { msg: '下次聯絡日請選明天到 ' + fmtDate(info.nextMax) + ' 之間的日期。', field: $('next') };
+      }
     }
-    var bad = ['call1', 'call2', 'msg'].filter(function (k) { return form[k] && !TIME_RE.test(form[k]); });
-    if (bad.length) return { msg: '時間格式請寫成：2026-11-10 14:30', field: $(bad[0]) };
+    if (!form.note) return { msg: form.result === '已解決' ? '請寫怎麼解決的。' : '請寫這次談了什麼。', field: $('note') };
     return null;
   }
   function setLoading(loading) {
@@ -243,22 +299,21 @@
 
   $('save').addEventListener('click', function () {
     if (saving || !info) return;
+    var res = selected('result');
     var form = {
       handler: $('handler').value.trim(),
-      result: selectedResult(),
+      result: res,
+      track: res === '追蹤中' ? selected('track') : '',
+      next: res === '追蹤中' ? $('next').value : '',
       reasons: Array.prototype.map.call(document.querySelectorAll('input[name=reason]:checked'), function (c) { return c.value; }),
-      note: $('note').value.trim(),
-      call1: $('call1').value.trim(),
-      call2: $('call2').value.trim(),
-      msg: $('msg').value.trim(),
-      closed: $('closed').value
+      note: $('note').value.trim()
     };
-    Array.prototype.forEach.call(document.querySelectorAll('.input.is-err'), function (n) { n.classList.remove('is-err'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.is-err'), function (n) { n.classList.remove('is-err'); });
     var err = validate(form);
     if (err) {
       out(err.msg, false);
       if (err.field) {
-        if (err.field.classList.contains('input')) err.field.classList.add('is-err');
+        if (err.field.classList.contains('input') || err.field.classList.contains('field')) err.field.classList.add('is-err');
         try { err.field.focus(); } catch (e) {}
       }
       return;
@@ -269,20 +324,22 @@
     var body = { a: 'case_save', k: KEY };
     Object.keys(form).forEach(function (k) { body[k] = form[k]; });
 
-    (MOCK ? wait(1200, { ok: true, msg: '已記錄，謝謝。' }) : apiPost(body)).then(function (r) {
+    var mockRes = function () {
+      var h = (info.history || []).slice();
+      h.push('剛剛｜' + form.handler + '｜' + (res === '已解決' ? '已解決' : '追蹤中（' + form.track + '），下次聯絡 ' + fmtDate(form.next)) + '｜' + form.note);
+      return { ok: true, msg: res === '已解決' ? '已記錄，這筆結案了。謝謝！' : '已記錄。' + fmtDate(form.next) + ' 當天系統會提醒你再聯絡。', state: res, history: h };
+    };
+    (MOCK ? wait(1000, mockRes()) : apiPost(body)).then(function (r) {
       saving = false;
       setLoading(false);
       if (r && r.ok) {
         out(r.msg || '已記錄，謝謝。', true);
-        info.handler = form.handler; info.result = form.result;
-        if (form.note) info.note = form.note;
-        if (form.call1) info.call1 = form.call1;
-        if (form.call2) info.call2 = form.call2;
-        if (form.msg) info.msg = form.msg;
-        if (form.closed) info.closed = form.closed;
-        var st = $('c-state');
-        st.textContent = form.result + (info.closed ? '，' + info.closed + ' 結案' : '');
-        st.classList.toggle('is-open', !info.closed);
+        info.handler = form.handler; info.result = res; info.state = r.state || res;
+        info.track = form.track; info.next = form.next;
+        if (res === '已解決') info.closed = info.today || '';
+        if (Array.isArray(r.history)) info.history = r.history;
+        $('note').value = '';
+        renderState();
       } else {
         out((r && r.msg) || '沒有儲存成功，請再按一次。', false);
       }
