@@ -75,7 +75,7 @@
     '卡住時，比較願意自己再試試看',
     '對程式越來越有興趣，會說以後想做什麼'
   ];
-  var MOCK_IMPROVE = ['老師的教法', '課程難度或進度', '孩子的學習動機', '上課時間或調課', '上課平台與連線', '作業與練習', '和老師或顧問的聯絡', '費用', '目前都很好'];
+  var MOCK_IMPROVE = ['老師的教法', '課程難度或進度', '孩子的學習動機', '上課時間或調課', '上課平台與連線', '作業與練習', '和老師或顧問的聯絡', '費用', '其他', '目前都很好'];
   var MOCK_Q2 = '他回家把自己做的小遊戲拿給阿嬤玩，還一步一步教阿嬤怎麼過關。';
   function wait(ms, v) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms); }); }
   function mockGet() {
@@ -287,13 +287,25 @@
       box.appendChild(c.label);
       improveInputs.push(c.input);
       c.input.addEventListener('change', function () {
-        if (!c.input.checked) return;
-        var allGood = c.input.value === ALL_GOOD;
-        improveInputs.forEach(function (o) {
-          if (o !== c.input && (allGood || o.value === ALL_GOOD)) o.checked = false;
-        });
+        if (c.input.checked) {
+          var allGood = c.input.value === ALL_GOOD;
+          improveInputs.forEach(function (o) {
+            if (o !== c.input && (allGood || o.value === ALL_GOOD)) o.checked = false;
+          });
+        }
+        syncQ4Title();
       });
     });
+    syncQ4Title();
+  }
+  /** 第 4 題標題：第 3 題勾了實際項目，就追問該項目；沒勾或只勾「目前都很好」，維持原題。 */
+  var Q4_DEFAULT = '還有什麼想多說的嗎？';
+  function syncQ4Title() {
+    var picked = improveInputs.filter(function (c) { return c.checked && c.value !== ALL_GOOD; }).map(function (c) { return c.value; });
+    var t = Q4_DEFAULT;
+    if (picked.length === 1) t = '您勾的「' + picked[0] + '」，可以多說一點是什麼情況嗎？';
+    else if (picked.length > 1) t = '您勾的「' + picked[0] + '」等 ' + picked.length + ' 項，可以多說一點是什麼情況嗎？';
+    $('q3-title').textContent = t;
   }
 
   /* ───────── 第 5 題：改變（複選，「還看不太出來」互斥） ───────── */

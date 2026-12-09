@@ -49,7 +49,7 @@
       <div class="hero">
         <p class="course-pill"><span class="dot" aria-hidden="true"></span><span class="js-course"></span></p>
         <h1 class="hero-title"><span class="js-name"></span>家長您好，</h1>
-        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷只有 <span class="js-qcount">5</span> 題，大約 1 分鐘，您寫的每一則我們都會看。</p>
+        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷 <span class="js-qcount">5</span> 題，大多點一下就好，大約 1 分鐘，您寫的每一則我們都會看。</p>
       </div>
 
       <!-- 第 1 題：滿意度（資料欄位 q1） -->
@@ -96,13 +96,13 @@
         </fieldset>
       </div>
 
-      <!-- 第 4 題：還有什麼想多說的（資料欄位 q3，不公開） -->
+      <!-- 第 4 題：還有什麼想多說的（資料欄位 q3，內部看）；第 3 題勾了項目時，標題改成追問該項目（survey.js syncQ4Title） -->
       <div class="card q">
         <div class="q-head">
           <span class="q-num" aria-hidden="true">4</span>
-          <h2 class="q-title"><label for="q3">還有什麼想多說的嗎？</label></h2>
+          <h2 class="q-title"><label for="q3" id="q3-title">還有什麼想多說的嗎？</label></h2>
         </div>
-        <p class="hint" id="q3-hint">老師、課程、上課安排、聯絡溝通，什麼都可以寫。這一題不會公開，只有教學部和負責顧問會看到；需要老師調整的地方，由教學部轉達。</p>
+        <p class="hint" id="q3-hint">您寫的內容只有教學部和負責顧問會看到，我們用它來改善課程與安排。需要老師調整時，教學部會轉達重點，不會直接把您的原文給老師。</p>
         <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
       </div>
 
