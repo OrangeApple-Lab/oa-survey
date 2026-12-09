@@ -316,7 +316,7 @@
     reportHeight();
   }
 
-  /* ───────── 第 5 題：改變（複選，「還看不太出來」互斥） ───────── */
+  /* ───────── 第 4 題：孩子的改變（有選項的課程才有，複選，「還看不太出來」互斥） ───────── */
   var chipInputs = [];
   function buildChips(options) {
     var box = $('chips');
@@ -401,7 +401,7 @@
     var improve = improveInputs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
     var first = null;
 
-    // 選擇題一律必填（12-09 保旭定）；打字題（第 4 題、第 5 題補充）選填。照畫面由上到下檢查，捲到第一個沒填的。
+    // 選擇題一律必填（12-09 保旭定）；打字格（第 1 題追問、第 3 題追問、改變補充、最後一題）選填。照畫面由上到下檢查，捲到第一個沒填的。
     if (!state.score) { setErr('q1-err', $('q1-box'), '請選一個分數。'); first = first || scoreBtns[0]; }
     if (!engageEl) { setErr('engage-err', $('q-engage'), '請選一個。'); first = first || engageInputs[0]; }
     if (improveInputs.length && !improve.length) { setErr('improve-err', $('q-improve'), '請至少選一項；都沒問題就選「目前都很好」。'); first = first || improveInputs[0]; }
