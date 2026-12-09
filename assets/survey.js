@@ -4,7 +4,7 @@
  *   讀：GET  EXEC_URL?a=get&t=代碼（不加自訂標頭、不帶登入資料）
  *   寫：POST EXEC_URL，Content-Type 一定是 text/plain（避免瀏覽器先送預檢請求）
  * 畫面文字照「家長課後問卷_流程定案.md」第 2、3 步逐字，不改寫。
- * 預覽模式：網址加 ?mock=…（ok、filled、nochange、used、expired、invalid、incomplete、error、loading、
+ * 預覽模式：網址加 ?mock=…（ok、filled、nochange、offline、used、expired、invalid、incomplete、error、loading、
  *           thanks-high、thanks-low、thanks-short、thanks-online、thanks-noq2、thanks-none），不連後台。
  * 安全：家長輸入一律用 textContent 放進畫面，不用 innerHTML。
  */
@@ -15,6 +15,7 @@
   var EXEC_URL = CFG.EXEC_URL || '';
   var LINE_URL = CFG.LINE_URL || 'https://lin.ee/ZAqUzzy';
   var NONE_OPTION = '還看不太出來';            // 前台固定加在最後，跟其他選項互斥
+  var ALL_GOOD = '目前都很好';                 // 第 3 題「可以再好一點」的互斥選項（後台給的選項清單最後一項）
   var TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
   var TIMEOUT_MS = 20000;
 
@@ -23,7 +24,7 @@
   var TOKEN = params.get('t') || '';
   var PRESET = Number(params.get('s')) || 0;
 
-  var state = { score: 0, sending: false, data: null, hasChanges: false };
+  var state = { score: 0, engage: '', sending: false, data: null, hasChanges: false };
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -74,16 +75,18 @@
     '卡住時，比較願意自己再試試看',
     '對程式越來越有興趣，會說以後想做什麼'
   ];
+  var MOCK_IMPROVE = ['老師的教法', '課程難度或進度', '孩子的學習動機', '上課時間或調課', '上課平台與連線', '作業與練習', '和老師或顧問的聯絡', '費用', '目前都很好'];
   var MOCK_Q2 = '他回家把自己做的小遊戲拿給阿嬤玩，還一步一步教阿嬤怎麼過關。';
   function wait(ms, v) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms); }); }
   function mockGet() {
-    var base = { name: '小安', course: 'Minecraft 程式設計', kind: '第4次', changeOptions: MOCK_OPTIONS.slice() };
+    var base = { name: '小安', course: 'Minecraft 程式設計', kind: '第4次', online: true, changeOptions: MOCK_OPTIONS.slice(), improveOptions: MOCK_IMPROVE.slice() };
     if (MOCK === 'loading') return new Promise(function () {});
     if (MOCK === 'used') return wait(700, { status: 'used', name: '小安' });
     if (MOCK === 'expired') return wait(700, { status: 'expired', name: '小安' });
     if (MOCK === 'invalid') return wait(700, { status: 'invalid' });
     if (MOCK === 'error') return wait(700, { status: 'error' });
     if (MOCK === 'nochange') { base.changeOptions = []; base.course = '麥思數學'; }
+    if (MOCK === 'offline') { base.online = false; base.improveOptions = MOCK_IMPROVE.filter(function (o) { return o !== '上課平台與連線'; }); }
     base.status = 'ok';
     return wait(700, base);
   }
@@ -217,7 +220,8 @@
     fill('.js-name', r.name || '');
     fill('.js-course', r.course || '');
     buildChips(Array.isArray(r.changeOptions) ? r.changeOptions : []);
-    fill('.js-qcount', (Array.isArray(r.changeOptions) && r.changeOptions.length) ? '3' : '2');
+    buildImprove(Array.isArray(r.improveOptions) ? r.improveOptions : []);
+    fill('.js-qcount', state.hasChanges ? '5' : '4');
     showUnsub();
     if (PRESET >= 1 && PRESET <= 5) pick(PRESET, true);
     if (MOCK === 'filled') prefillDemo();
@@ -243,7 +247,56 @@
     });
   });
 
-  /* ───────── 第 3 題：改變（複選，「還看不太出來」互斥） ───────── */
+  /* ───────── 第 2 題：孩子喜歡來上課嗎（選填單選；再點一次可取消） ───────── */
+  var engageInputs = Array.prototype.slice.call(document.querySelectorAll('input[name="engage"]'));
+  engageInputs.forEach(function (r) {
+    r.addEventListener('click', function () {
+      if (state.engage === r.value) { r.checked = false; state.engage = ''; }
+      else state.engage = r.value;
+    });
+  });
+
+  /* ───────── 第 3 題：可以再好一點（複選，「目前都很好」互斥；選項由後台給） ───────── */
+  var improveInputs = [];
+  function makeChip(text, id, extraClass) {
+    var label = el('label', 'chip' + (extraClass ? ' ' + extraClass : ''));
+    var input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = text;
+    input.id = id;
+    var face = el('span', 'chip-face');
+    var boxEl = el('span', 'box');
+    boxEl.setAttribute('aria-hidden', 'true');
+    var ck = svgIcon(ICONS.check, 14);
+    ck.setAttribute('stroke-width', '3');
+    ck.style.color = 'var(--ink)';
+    boxEl.appendChild(ck);
+    face.appendChild(boxEl);
+    face.appendChild(el('span', 'chip-text', text));
+    label.appendChild(input);
+    label.appendChild(face);
+    return { label: label, input: input };
+  }
+  function buildImprove(options) {
+    var box = $('improve-chips');
+    box.textContent = '';
+    improveInputs = [];
+    $('q-improve').classList.toggle('hidden', options.length === 0);
+    options.forEach(function (text, i) {
+      var c = makeChip(text, 'imp-' + i, text === ALL_GOOD ? 'chip-none' : '');
+      box.appendChild(c.label);
+      improveInputs.push(c.input);
+      c.input.addEventListener('change', function () {
+        if (!c.input.checked) return;
+        var allGood = c.input.value === ALL_GOOD;
+        improveInputs.forEach(function (o) {
+          if (o !== c.input && (allGood || o.value === ALL_GOOD)) o.checked = false;
+        });
+      });
+    });
+  }
+
+  /* ───────── 第 5 題：改變（複選，「還看不太出來」互斥） ───────── */
   var chipInputs = [];
   function buildChips(options) {
     var box = $('chips');
@@ -253,23 +306,9 @@
     $('q-change').classList.toggle('hidden', !state.hasChanges);
     if (!state.hasChanges) return;
     options.concat([NONE_OPTION]).forEach(function (text, i) {
-      var label = el('label', 'chip' + (text === NONE_OPTION ? ' chip-none' : ''));
-      var input = document.createElement('input');
-      input.type = 'checkbox';
-      input.value = text;
-      input.id = 'chg-' + i;
-      var face = el('span', 'chip-face');
-      var boxEl = el('span', 'box');
-      boxEl.setAttribute('aria-hidden', 'true');
-      var ck = svgIcon(ICONS.check, 14);
-      ck.setAttribute('stroke-width', '3');
-      ck.style.color = 'var(--ink)';
-      boxEl.appendChild(ck);
-      face.appendChild(boxEl);
-      face.appendChild(el('span', 'chip-text', text));
-      label.appendChild(input);
-      label.appendChild(face);
-      box.appendChild(label);
+      var c = makeChip(text, 'chg-' + i, text === NONE_OPTION ? 'chip-none' : '');
+      var input = c.input;
+      box.appendChild(c.label);
       chipInputs.push(input);
       input.addEventListener('change', function () { syncChips(input); });
     });
@@ -307,6 +346,8 @@
 
   function prefillDemo() {
     pick(5);
+    var eg = engageInputs[0]; if (eg) { eg.checked = true; state.engage = eg.value; }
+    var ag = improveInputs.filter(function (c) { return c.value === ALL_GOOD; })[0]; if (ag) ag.checked = true;
     $('q3').value = '老師很有耐心，謝謝。';
     if (chipInputs[1]) chipInputs[1].checked = true;
     if (chipInputs[3]) chipInputs[3].checked = true;
@@ -351,6 +392,8 @@
       a: 'submit',
       t: TOKEN,
       q1: state.score,
+      engage: state.engage,
+      improve: improveInputs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
       q3: $('q3').value.trim().slice(0, 2000),
       changes: changes,
       q2: q2.slice(0, 1000),

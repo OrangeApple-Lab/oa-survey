@@ -62,7 +62,8 @@
       name: '小安', course: 'Minecraft 程式設計', score: 2, kind: '第4次', deadline: '2026-12-10 21:00',
       result: '', closed: '', handler: '', reasons: [], note: '', call1: '', call2: '', msg: '',
       q3: '最近上課時間跟學校社團撞到，孩子常常趕不上開頭，有點跟不上進度。',
-      q2: '', changes: ['還看不太出來']
+      q2: '', changes: ['還看不太出來'],
+      engage: '不太想上', improve: ['課程難度或進度', '上課時間或調課']
     };
     if (MOCK === 'closed') {
       i.result = '已解決'; i.closed = '2026-12-09'; i.handler = '王顧問';
@@ -159,18 +160,11 @@
     st.textContent = info.result ? (info.result + (info.closed ? '，' + info.closed + ' 結案' : '')) : '尚未填寫';
     st.classList.toggle('is-open', !info.closed);
 
+    setSaid($('c-engage'), info.engage);
+    setTags($('c-improve'), info.improve);
     setSaid($('c-q3'), info.q3);
     setSaid($('c-q2'), info.q2);
-    var ch = $('c-changes');
-    ch.textContent = '';
-    var changes = Array.isArray(info.changes) ? info.changes : [];
-    if (changes.length) {
-      var list = el('div', 'tag-list');
-      changes.forEach(function (c) { list.appendChild(el('span', 'tag', c)); });
-      ch.appendChild(list);
-    } else {
-      ch.appendChild(el('p', 'said-text is-empty', '未填'));
-    }
+    setTags($('c-changes'), info.changes);
 
     $('handler').value = info.handler || '';
     $('note').value = info.note || '';
@@ -196,6 +190,15 @@
     var t = (text || '').trim();
     node.textContent = t || '未填';
     node.classList.toggle('is-empty', !t);
+  }
+  /** 複選題答案：有勾就排成標籤，沒勾寫「未填」。 */
+  function setTags(node, items) {
+    node.textContent = '';
+    var list = Array.isArray(items) ? items.filter(String) : [];
+    if (!list.length) { node.appendChild(el('p', 'said-text is-empty', '未填')); return; }
+    var box = el('div', 'tag-list');
+    list.forEach(function (c) { box.appendChild(el('span', 'tag', c)); });
+    node.appendChild(box);
   }
 
   function selectedResult() {

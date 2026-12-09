@@ -245,6 +245,10 @@ p, .hint { text-wrap: pretty; }
 .opt input:checked + .opt-face { border-color: var(--orange); background: var(--orange-wash); }
 .opt input:checked + .opt-face .radio { border-color: var(--orange); box-shadow: inset 0 0 0 5px var(--orange); }
 .fs.is-err .opt-face, .q.is-err .score { border-color: var(--danger-line); }
+/* 孩子喜歡來上課嗎（三格並排；手機窄，圓點放文字上方） */
+.seg.seg3 { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.seg3 .opt-face { flex-direction: column; gap: 6px; min-height: 72px; padding: 10px 6px; font-size: 15px; text-align: center; }
+@media (min-width: 480px) { .seg3 .opt-face { flex-direction: row; gap: 8px; min-height: 52px; font-size: 16px; } }
 
 /* ───────── 按鈕 ───────── */
 .btn {

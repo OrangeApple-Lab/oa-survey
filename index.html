@@ -49,7 +49,7 @@
       <div class="hero">
         <p class="course-pill"><span class="dot" aria-hidden="true"></span><span class="js-course"></span></p>
         <h1 class="hero-title"><span class="js-name"></span>家長您好，</h1>
-        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷只有 <span class="js-qcount">3</span> 題，大約 1 分鐘，您寫的每一則我們都會看。</p>
+        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷只有 <span class="js-qcount">5</span> 題，大約 1 分鐘，您寫的每一則我們都會看。</p>
       </div>
 
       <!-- 第 1 題：滿意度（資料欄位 q1） -->
@@ -69,21 +69,48 @@
         <p class="err" id="q1-err" role="alert"></p>
       </div>
 
-      <!-- 第 2 題：想跟老師或我們說的（資料欄位 q3，不公開） -->
+      <!-- 第 2 題：孩子喜歡來上課嗎（資料欄位 engage，選填，3 選 1） -->
       <div class="card q">
-        <div class="q-head">
-          <span class="q-num" aria-hidden="true">2</span>
-          <h2 class="q-title"><label for="q3">有什麼想跟老師或我們說的？</label></h2>
-        </div>
-        <p class="hint" id="q3-hint">想法、建議、擔心的地方都可以寫。這一題不會公開。老師不會看到您寫的原文，需要老師調整的地方，由教學部轉達。</p>
-        <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
+        <fieldset class="fs">
+          <legend class="q-head">
+            <span class="q-num" aria-hidden="true">2</span>
+            <span class="q-title"><span class="js-name"></span>喜歡來上課<span class="nw">嗎？</span></span>
+          </legend>
+          <div class="seg seg3" id="engage">
+            <label class="opt"><input type="radio" name="engage" value="很期待"><span class="opt-face"><span class="radio" aria-hidden="true"></span>很期待</span></label>
+            <label class="opt"><input type="radio" name="engage" value="普通"><span class="opt-face"><span class="radio" aria-hidden="true"></span>普通</span></label>
+            <label class="opt"><input type="radio" name="engage" value="不太想上"><span class="opt-face"><span class="radio" aria-hidden="true"></span>不太想上</span></label>
+          </div>
+        </fieldset>
       </div>
 
-      <!-- 第 3 題：看到的改變（資料欄位 changes）＋補充（q2，會公開）＋同意放官網（q4） -->
-      <div class="card q hidden" id="q-change">
+      <!-- 第 3 題：有哪些地方可以再好一點（資料欄位 improve，選填，複選；選項由後台給） -->
+      <div class="card q" id="q-improve">
         <fieldset class="fs">
           <legend class="q-head">
             <span class="q-num" aria-hidden="true">3</span>
+            <span class="q-title">有哪些地方可以<span class="nw">再好一點？</span></span>
+          </legend>
+          <p class="hint">可以複選，點一下就好。</p>
+          <div class="chips" id="improve-chips"></div>
+        </fieldset>
+      </div>
+
+      <!-- 第 4 題：還有什麼想多說的（資料欄位 q3，不公開） -->
+      <div class="card q">
+        <div class="q-head">
+          <span class="q-num" aria-hidden="true">4</span>
+          <h2 class="q-title"><label for="q3">還有什麼想多說的嗎？</label></h2>
+        </div>
+        <p class="hint" id="q3-hint">老師、課程、上課安排、聯絡溝通，什麼都可以寫。這一題不會公開，只有教學部和負責顧問會看到；需要老師調整的地方，由教學部轉達。</p>
+        <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
+      </div>
+
+      <!-- 第 5 題：看到的改變（資料欄位 changes）＋補充（q2，會公開）＋同意放官網（q4）；有選項的課程才出現 -->
+      <div class="card q hidden" id="q-change">
+        <fieldset class="fs">
+          <legend class="q-head">
+            <span class="q-num" aria-hidden="true">5</span>
             <span class="q-title" id="qc-title">這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？</span></span>
           </legend>
           <p class="hint" id="qc-hint">可以複選，點一下就好。</p>
