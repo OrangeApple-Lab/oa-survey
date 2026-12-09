@@ -249,12 +249,12 @@
     });
   });
 
-  /* ───────── 第 2 題：孩子喜歡來上課嗎（選填單選；再點一次可取消） ───────── */
+  /* ───────── 第 2 題：孩子喜歡來上課嗎（必填單選，12-09 起） ───────── */
   var engageInputs = Array.prototype.slice.call(document.querySelectorAll('input[name="engage"]'));
   engageInputs.forEach(function (r) {
-    r.addEventListener('click', function () {
-      if (state.engage === r.value) { r.checked = false; state.engage = ''; }
-      else state.engage = r.value;
+    r.addEventListener('change', function () {
+      state.engage = r.value;
+      clearErr('engage-err', $('q-engage'));
     });
   });
 
@@ -295,6 +295,7 @@
             if (o !== c.input && (allGood || o.value === ALL_GOOD)) o.checked = false;
           });
         }
+        clearErr('improve-err', $('q-improve'));
         syncQ4Title();
       });
     });
@@ -324,7 +325,7 @@
       var input = c.input;
       box.appendChild(c.label);
       chipInputs.push(input);
-      input.addEventListener('change', function () { syncChips(input); });
+      input.addEventListener('change', function () { clearErr('chg-err', $('q-change')); syncChips(input); });
     });
   }
   function isNone(input) { return input.value === NONE_OPTION; }
@@ -391,9 +392,15 @@
     var real = realChecked().length > 0;
     var q2 = real ? $('q2').value.trim() : '';
     var q4el = document.querySelector('input[name="q4"]:checked');
+    var engageEl = document.querySelector('input[name="engage"]:checked');  // 讀畫面上的勾選（瀏覽器還原表單時 state 會是空的）
+    var improve = improveInputs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
     var first = null;
 
+    // 選擇題一律必填（12-09 保旭定）；打字題（第 4 題、第 5 題補充）選填。照畫面由上到下檢查，捲到第一個沒填的。
     if (!state.score) { setErr('q1-err', $('q1-box'), '請選一個分數。'); first = first || scoreBtns[0]; }
+    if (!engageEl) { setErr('engage-err', $('q-engage'), '請選一個。'); first = first || engageInputs[0]; }
+    if (improveInputs.length && !improve.length) { setErr('improve-err', $('q-improve'), '請至少選一項；都沒問題就選「目前都很好」。'); first = first || improveInputs[0]; }
+    if (state.hasChanges && !changes.length) { setErr('chg-err', $('q-change'), '請至少選一項；還沒看到也沒關係，選「還看不太出來」。'); first = first || chipInputs[0]; }
     if (q2 && !q4el) { setErr('q4-err', $('q4-box'), '請選同意或不同意。'); first = first || document.querySelector('input[name="q4"]'); }
     if (first) {
       try { first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
@@ -406,8 +413,8 @@
       a: 'submit',
       t: TOKEN,
       q1: state.score,
-      engage: (function () { var c = document.querySelector('input[name="engage"]:checked'); return c ? c.value : ''; })(),  // 讀畫面上的勾選（瀏覽器還原表單時 state 會是空的）
-      improve: improveInputs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+      engage: engageEl.value,
+      improve: improve,
       q3: $('q3').value.trim().slice(0, 2000),
       changes: changes,
       q2: q2.slice(0, 1000),

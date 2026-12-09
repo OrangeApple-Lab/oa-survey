@@ -47,34 +47,41 @@
     <!-- 問卷 -->
     <section id="v-form" class="view hidden">
       <div class="hero">
+        <svg class="hero-deco" viewBox="0 0 170 170" fill="none" aria-hidden="true">
+          <circle cx="120" cy="50" r="58" fill="#FFA300"/>
+          <path d="M108 42l-12 12 12 12M132 42l12 12-12 12" stroke="#2D2E32" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="68" cy="112" r="7" fill="#00C4B3" opacity=".75"/>
+          <circle cx="40" cy="40" r="6" fill="#7FA8E0" opacity=".5"/>
+          <circle cx="150" cy="130" r="9" fill="#E99A92" opacity=".45"/>
+        </svg>
         <p class="course-pill"><span class="dot" aria-hidden="true"></span><span class="js-course"></span></p>
-        <h1 class="hero-title"><span class="js-name"></span>家長您好，</h1>
-        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷 <span class="js-qcount">5</span> 題，大多點一下就好，大約 1 分鐘，您寫的每一則我們都會看。</p>
+        <h1 class="hero-title"><span class="hl js-name"></span>家長您好，</h1>
+        <p class="hero-lead">謝謝您讓<span class="js-name"></span>在橘子蘋果上「<span class="js-course"></span>」。這份問卷 <span class="js-qcount">5</span> 題，選擇題點一下就好，打字的題目想寫再寫，大約 1 分鐘。</p>
       </div>
 
       <!-- 第 1 題：滿意度（資料欄位 q1） -->
-      <div class="card q" id="q1-box" role="group" aria-labelledby="q1-title">
+      <div class="card q t-orange" id="q1-box" role="group" aria-labelledby="q1-title">
         <div class="q-head">
-          <span class="q-num" aria-hidden="true">1</span>
-          <h2 class="q-title" id="q1-title">這期的課程，您滿意<span class="nw">嗎？<span class="q-req">必填</span></span></h2>
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+          <h2 class="q-title" id="q1-title"><span class="q-kicker">第 1 題・共 <span class="js-qcount">5</span> 題</span>這期的課程，您滿意<span class="nw">嗎？<span class="q-req">必填</span></span></h2>
         </div>
         <div class="scores" id="scores">
-          <button type="button" class="score" data-v="1" aria-pressed="false" aria-label="1 分，很不滿意">1</button>
-          <button type="button" class="score" data-v="2" aria-pressed="false" aria-label="2 分">2</button>
-          <button type="button" class="score" data-v="3" aria-pressed="false" aria-label="3 分">3</button>
-          <button type="button" class="score" data-v="4" aria-pressed="false" aria-label="4 分">4</button>
-          <button type="button" class="score" data-v="5" aria-pressed="false" aria-label="5 分，很滿意">5</button>
+          <button type="button" class="score" data-v="1" aria-pressed="false" aria-label="1 分，很不滿意"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M7 9.2l2 .6M17 9.2l-2 .6" stroke-linecap="round"/><path d="M8 17.5q4-4 8 0" stroke-linecap="round"/></svg><b>1</b></button>
+          <button type="button" class="score" data-v="2" aria-pressed="false" aria-label="2 分"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M8.5 16.5q3.5-2 7 0" stroke-linecap="round"/></svg><b>2</b></button>
+          <button type="button" class="score" data-v="3" aria-pressed="false" aria-label="3 分"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M8.5 16h7" stroke-linecap="round"/></svg><b>3</b></button>
+          <button type="button" class="score" data-v="4" aria-pressed="false" aria-label="4 分"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M8.5 15q3.5 2.6 7 0" stroke-linecap="round"/></svg><b>4</b></button>
+          <button type="button" class="score" data-v="5" aria-pressed="false" aria-label="5 分，很滿意"><svg class="face" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M7.5 14q4.5 4.5 9 0" stroke-linecap="round"/></svg><b>5</b></button>
         </div>
         <div class="ends" aria-hidden="true"><span>很不滿意</span><span>很滿意</span></div>
         <p class="err" id="q1-err" role="alert"></p>
       </div>
 
-      <!-- 第 2 題：孩子喜歡來上課嗎（資料欄位 engage，選填，3 選 1） -->
-      <div class="card q">
+      <!-- 第 2 題：孩子喜歡來上課嗎（資料欄位 engage，必填，3 選 1） -->
+      <div class="card q t-teal" id="q-engage">
         <fieldset class="fs">
           <legend class="q-head">
-            <span class="q-num" aria-hidden="true">2</span>
-            <span class="q-title"><span class="js-name"></span>喜歡來上課<span class="nw">嗎？</span></span>
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></span>
+            <span class="q-title"><span class="q-kicker">第 2 題・共 <span class="js-qcount">5</span> 題</span><span class="js-name"></span>喜歡來上課<span class="nw">嗎？<span class="q-req">必填</span></span></span>
           </legend>
           <div class="seg seg3" id="engage">
             <label class="opt"><input type="radio" name="engage" value="很期待"><span class="opt-face"><span class="radio" aria-hidden="true"></span>很期待</span></label>
@@ -82,40 +89,43 @@
             <label class="opt"><input type="radio" name="engage" value="不太想上"><span class="opt-face"><span class="radio" aria-hidden="true"></span>不太想上</span></label>
           </div>
         </fieldset>
+        <p class="err" id="engage-err" role="alert"></p>
       </div>
 
-      <!-- 第 3 題：有哪些地方可以再好一點（資料欄位 improve，選填，複選；選項由後台給） -->
-      <div class="card q" id="q-improve">
+      <!-- 第 3 題：有哪些地方可以再好一點（資料欄位 improve，必填，複選；選項由後台給） -->
+      <div class="card q t-sky" id="q-improve">
         <fieldset class="fs">
           <legend class="q-head">
-            <span class="q-num" aria-hidden="true">3</span>
-            <span class="q-title">有哪些地方可以<span class="nw">再好一點？</span></span>
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            <span class="q-title"><span class="q-kicker">第 3 題・共 <span class="js-qcount">5</span> 題</span>有哪些地方可以<span class="nw">再好一點？<span class="q-req">必填</span></span></span>
           </legend>
-          <p class="hint">可以複選，點一下就好。</p>
+          <p class="hint">可以複選；都沒問題就選「目前都很好」。</p>
           <div class="chips" id="improve-chips"></div>
         </fieldset>
+        <p class="err" id="improve-err" role="alert"></p>
       </div>
 
       <!-- 第 4 題：還有什麼想多說的（資料欄位 q3，內部看）；第 3 題勾了項目時，標題改成追問該項目（survey.js syncQ4Title） -->
-      <div class="card q">
+      <div class="card q t-rose">
         <div class="q-head">
-          <span class="q-num" aria-hidden="true">4</span>
-          <h2 class="q-title"><label for="q3" id="q3-title">還有什麼想多說的嗎？</label></h2>
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+          <h2 class="q-title"><span class="q-kicker">第 4 題・共 <span class="js-qcount">5</span> 題</span><label for="q3" id="q3-title">還有什麼想多說的嗎？</label><span class="q-req">選填</span></h2>
         </div>
-        <p class="hint" id="q3-hint">您寫的內容只有教學部和負責顧問會看到，我們用它來改善課程與安排。需要老師調整時，教學部會轉達重點，不會直接把您的原文給老師。</p>
+        <p class="hint" id="q3-hint">您寫的內容只有負責顧問和主管會看到，我們用它來改善課程與安排。需要老師調整時，由教學部轉達重點，不會直接把您的原文給老師。</p>
         <textarea id="q3" class="field" maxlength="2000" rows="4" aria-describedby="q3-hint"></textarea>
       </div>
 
-      <!-- 第 5 題：看到的改變（資料欄位 changes）＋補充（q2，會公開）＋同意放官網（q4）；有選項的課程才出現 -->
-      <div class="card q hidden" id="q-change">
+      <!-- 第 5 題：看到的改變（資料欄位 changes，有選項的課程必填）＋補充（q2，會公開）＋同意放官網（q4）；有選項的課程才出現 -->
+      <div class="card q t-leaf hidden" id="q-change">
         <fieldset class="fs">
           <legend class="q-head">
-            <span class="q-num" aria-hidden="true">5</span>
-            <span class="q-title" id="qc-title">這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？</span></span>
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg></span>
+            <span class="q-title" id="qc-title"><span class="q-kicker">第 5 題・共 <span class="js-qcount">5</span> 題</span>這一階段，<span class="nw">您有看到<span class="js-name"></span>哪些改變？<span class="q-req">必填</span></span></span>
           </legend>
-          <p class="hint" id="qc-hint">可以複選，點一下就好。</p>
+          <p class="hint" id="qc-hint">可以複選；還沒看到也沒關係，選「還看不太出來」。</p>
           <div class="chips" id="chips"></div>
         </fieldset>
+        <p class="err" id="chg-err" role="alert"></p>
 
         <div class="expand" id="none-note-wrap">
           <div class="expand-inner">
@@ -129,7 +139,7 @@
         <div class="expand" id="story-wrap">
           <div class="expand-inner">
             <div class="sub">
-              <label class="sub-title" for="q2">可以說說是哪件事，讓您這樣覺得嗎？</label>
+              <label class="sub-title" for="q2">可以說說是哪件事，讓您這樣覺得<span class="nw">嗎？<span class="q-req">選填</span></span></label>
               <p class="hint" id="q2-hint">一兩句就好，例如孩子回家說了什麼、做了什麼。不寫也可以。</p>
               <textarea id="q2" class="field" maxlength="1000" rows="3" aria-describedby="q2-hint"></textarea>
 
@@ -160,10 +170,12 @@
     <!-- 感謝畫面 -->
     <section id="v-thanks" class="view hidden">
       <div class="done">
+        <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="done-mark" aria-hidden="true">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="draw" d="M5 12.5l4.2 4.2L19 7"/></svg>
         </div>
         <h1 class="done-title" tabindex="-1" id="thanks-title">謝謝您，我們收到了。</h1>
+        <p class="done-sub">您的每一句話，我們都會認真看。</p>
       </div>
 
       <div class="low-note hidden" id="low-note">
