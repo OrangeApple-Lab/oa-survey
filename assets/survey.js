@@ -221,6 +221,8 @@
     fill('.js-course', r.course || '');
     buildChips(Array.isArray(r.changeOptions) ? r.changeOptions : []);
     buildImprove(Array.isArray(r.improveOptions) ? r.improveOptions : []);
+    var eg0 = document.querySelector('input[name="engage"]:checked');  // 瀏覽器還原的勾選，同步回 state
+    state.engage = eg0 ? eg0.value : '';
     fill('.js-qcount', state.hasChanges ? '5' : '4');
     showUnsub();
     if (PRESET >= 1 && PRESET <= 5) pick(PRESET, true);
@@ -404,7 +406,7 @@
       a: 'submit',
       t: TOKEN,
       q1: state.score,
-      engage: state.engage,
+      engage: (function () { var c = document.querySelector('input[name="engage"]:checked'); return c ? c.value : ''; })(),  // 讀畫面上的勾選（瀏覽器還原表單時 state 會是空的）
       improve: improveInputs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
       q3: $('q3').value.trim().slice(0, 2000),
       changes: changes,
