@@ -466,7 +466,7 @@
       $('how-steps').textContent = q2 ? '到了 Google 之後，選星等、貼上文字、按送出就完成了。給幾顆星、寫什麼都由您決定。' : '到了 Google 之後，選星等、寫下想說的話、按送出就完成了。給幾顆星、寫什麼都由您決定。';
       $('inv-sub').textContent = shortMode ? '之前寫過的，也可以直接更新原本那則。' : '您的分享，能幫其他家長在選課前多一分了解。';
       if (r.online && r.placeName) {
-        $('online-note').textContent = '線上班的評論，會留在橘子蘋果「' + r.placeName + '」這一頁。';
+        $('online-note').textContent = '線上班的評論，會留在 Google 上「' + r.placeName + '」這一頁。';
         $('online-note').classList.remove('hidden');
       } else {
         $('online-note').classList.add('hidden');
