@@ -208,7 +208,8 @@
     $('c-score').textContent = String(info.score || '');
     $('c-score-box').classList.toggle('is-low', Number(info.score) <= 2);
     $('c-score-box').setAttribute('aria-label', (info.score || '') + ' 分');
-    $('c-kind').textContent = info.kind === '第4次' ? '第 4 堂問卷' : '最後一堂問卷';
+    var k = String(info.kind || '');
+    $('c-kind').textContent = k === '第4次' ? '第 4 堂問卷' : (/^期中/.test(k) ? '期中短版問卷（第 ' + k.replace(/^期中/, '') + ' 堂）' : '最後一堂問卷');
     $('c-windows').textContent = info.windows || '（未知）';
     $('c-deadline').textContent = info.deadline || '';
 
@@ -220,7 +221,7 @@
     var real = (info.changes || []).filter(function (c) { return c && c !== '還看不太出來'; });
     if (real.length) kvRow(said, '家長看到的改變', real.join('、'));
     if (info.q2) kvRow(said, '想跟其他家長說', info.q2, { quote: true });
-    kvRow(said, '其他想說的', info.qother, { quote: true });
+    if (!/^期中/.test(String(info.kind || ''))) kvRow(said, '其他想說的', info.qother, { quote: true });  // 期中短版沒有這題
 
     var s = info.student || {};
     var stu = $('c-student'); stu.textContent = '';

@@ -4,7 +4,7 @@
  *   讀：GET  EXEC_URL?a=get&t=代碼（不加自訂標頭、不帶登入資料）
  *   寫：POST EXEC_URL，Content-Type 一定是 text/plain（避免瀏覽器先送預檢請求）
  * 畫面文字照「家長課後問卷_流程定案.md」第 2、3 步逐字，不改寫。
- * 預覽模式：網址加 ?mock=…（ok、filled、nochange、offline、used、expired、invalid、incomplete、error、loading、
+ * 預覽模式：網址加 ?mock=…（ok、filled、nochange、mid（期中短版）、offline、used、expired、invalid、incomplete、error、loading、
  *           thanks-high、thanks-low、thanks-short、thanks-online、thanks-noq2、thanks-none），不連後台。
  * 安全：家長輸入一律用 textContent 放進畫面，不用 innerHTML。
  */
@@ -24,7 +24,7 @@
   var TOKEN = params.get('t') || '';
   var PRESET = Number(params.get('s')) || 0;
 
-  var state = { score: 0, engage: '', sending: false, data: null, hasChanges: false };
+  var state = { score: 0, engage: '', sending: false, data: null, hasChanges: false, mid: false };
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -86,6 +86,7 @@
     if (MOCK === 'invalid') return wait(700, { status: 'invalid' });
     if (MOCK === 'error') return wait(700, { status: 'error' });
     if (MOCK === 'nochange') { base.changeOptions = []; base.course = '麥思數學'; }
+    if (MOCK === 'mid') { base.changeOptions = []; base.kind = '期中15'; base.mid = true; }
     if (MOCK === 'offline') { base.online = false; base.improveOptions = MOCK_IMPROVE.filter(function (o) { return o !== '上課平台與連線'; }); }
     base.status = 'ok';
     return wait(700, base);
@@ -93,7 +94,7 @@
   function mockSubmit(body) {
     return wait(1400, {
       status: 'ok', name: '小安', low: body.q1 <= 2, online: false,
-      placeName: '', reviewUrl: '#mock', invite: 'full', q2: body.q2
+      placeName: '', reviewUrl: '#mock', invite: MOCK === 'mid' ? 'none' : 'full', q2: body.q2
     });
   }
   function mockThanks() {
@@ -223,7 +224,11 @@
     buildImprove(Array.isArray(r.improveOptions) ? r.improveOptions : []);
     var eg0 = document.querySelector('input[name="engage"]:checked');  // 瀏覽器還原的勾選，同步回 state
     state.engage = eg0 ? eg0.value : '';
-    fill('.js-qcount', state.hasChanges ? '5' : '4');
+    // 期中短版（12-09）：後台不給「孩子的改變」選項，也拿掉「其他想說的」→ 共 3 題、約 30 秒
+    state.mid = !!r.mid;
+    $('q-other').classList.toggle('hidden', state.mid);
+    fill('.js-dur', state.mid ? '大約 30 秒' : '大約 1 分鐘');
+    fill('.js-qcount', state.mid ? '3' : (state.hasChanges ? '5' : '4'));
     fill('.js-qn-other', state.hasChanges ? '5' : '4');
     showUnsub();
     if (PRESET >= 1 && PRESET <= 5) pick(PRESET, true);
@@ -422,7 +427,7 @@
       improve: improve,
       q1why: state.score <= 3 ? $('q1why').value.trim().slice(0, 2000) : '',   // 只送畫面上有跳出來的格子
       q3: realImprove().length ? $('q3').value.trim().slice(0, 2000) : '',
-      qother: $('qother').value.trim().slice(0, 2000),
+      qother: state.mid ? '' : $('qother').value.trim().slice(0, 2000),
       changes: changes,
       q2: q2.slice(0, 1000),
       q4: q2 ? q4el.value : ''
